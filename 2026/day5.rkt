@@ -52,13 +52,14 @@
       [(string=? text "bksp") bksp]
       [else (error "unknown button!" text)])))
 
-;; lazy, but easier than short-circuiting logic
-(define buttons-with-noop (cons (lambda (x) x) buttons))
+(define noop (lambda (x) x))
+(define buttons-with-noop (cons noop buttons))
+(define noop-only (list noop))
 
 (define possibilities
-  (for*/set ([b1 buttons-with-noop]
+  (for*/set ([b1 buttons]
              [b2 buttons-with-noop]
-             [b3 buttons-with-noop])
+             [b3 (if (eq? b2 noop) noop-only buttons-with-noop)])
     (b3 (b2 (b1 0)))))
 
 (displayln (foldl + 0 (set->list possibilities)))
