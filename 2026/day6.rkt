@@ -118,3 +118,45 @@
 ;       (x, y) -> (y + 20, 66 - x)
 ;
 ; So, (26, 22) -> (22 + 20, 66 - 26) = (42, 40)
+
+
+; Now, an actual programming solution after reading some strategies:
+
+; Triangulation
+
+(define (coord-of id)
+  (for*/or ([i side-length]
+            [j side-length])
+    (if (= id (grid-ref i j))
+        (cons i j)
+        #f)))
+
+(define (sqr x) (* x x))
+(define (dist a b)
+  (sqrt (+ (sqr (- (car a) (car b)))
+           (sqr (- (cdr a) (cdr b))))))
+
+(define p1 (coord-of 1))
+(define p2 (coord-of 2))
+(define p3 (coord-of 3))
+(define p2026 (coord-of 2026))
+
+(define (points-in-dist a d)
+  (match-define (cons ax ay) a)
+  (define di (inexact->exact (ceiling d)))
+  (for*/set ([x (in-range (- di) (add1 di))]
+             #:do [(define ypos
+                     (inexact->exact
+                       (round
+                         (sqrt (abs (- (sqr d) (sqr x)))))))]
+             [y (list ypos (- ypos))])
+    (cons (+ ax x) (+ ay y))))
+
+(displayln
+  (set-intersect
+    (points-in-dist '(47 . 30)
+                    (dist p1 p2026))
+    (points-in-dist '(29 . 59)
+                    (dist p2 p2026))
+    (points-in-dist '(56 . 35)
+                    (dist p3 p2026))))
