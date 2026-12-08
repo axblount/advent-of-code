@@ -54,11 +54,9 @@
       ; index relative to step
       (define rel-idx (- n base))
       ; (printf "n=~a step=~a base=~a rel=~a try=~a\n" n step base rel-idx (+ step (sub1 step-size) (- rel-idx)))
-      ; we should get (+ step step-size (- rel-idx) -1)
       ; start at the step index
       ; add the step size - 1 (gets us to the last char added this step)
       ; subtract the index of n relative to it's step.
-      ; 0 -> last letter, 
       (get-nth (+ step (sub1 step-size) (- rel-idx)))
       ]))
 
