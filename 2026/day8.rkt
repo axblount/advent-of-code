@@ -1,6 +1,7 @@
 #lang racket/base
 
 (define seed "qkbfmvhp")
+(define seed-len (string-length seed))
 ; 0-indexed!!!!!!!!!
 (define pstart (+ (sub1 1453) 1e14))
 (define plength 16)
@@ -32,38 +33,34 @@
 (define (arith-sum n)
   (/ (* n (add1 n)) 2))
 
-(define (added-on-step i seed-length)
-  (let* ([ri (- i seed-length)])
-    (floor (/ (sub1 (sqrt (add1 (* 8 ri))))
-              2))))
-
-(define seed-len (string-length seed))
+(define (added-on-step i)
+    ; quadratic forumla solution to n(n+1)/2=i
+    (floor (/ (sub1 (sqrt (add1 (* 8 i))))
+              2)))
 
 (define (get-nth n)
-  ; note: steps and indices are 0-based not 1-based
-  ; unlike the problem statement
+  ; 0-based
   (cond
     [(< n seed-len) (string-ref seed (inexact->exact n))]
     [else
-      ; step when char was added, also the base index
+      ; step when nth char was added, also the base index
       ; for the characters that were added in that step
-      (define step (added-on-step n seed-len))
-      (define step-size (add1 step))
+      (define step (added-on-step (- n seed-len)))
       ; base index for the step when nth was added
       (define base (+ seed-len (arith-sum step)))
-      ; index relative to step
+      ; nth but relative to the current step
       (define rel-idx (- n base))
-      ; (printf "n=~a step=~a base=~a rel=~a try=~a\n" n step base rel-idx (+ step (sub1 step-size) (- rel-idx)))
-      ; start at the step index
-      ; add the step size - 1 (gets us to the last char added this step)
-      ; subtract the index of n relative to it's step.
-      (get-nth (+ step (sub1 step-size) (- rel-idx)))
-      ]))
+      ; (* 2 step) gives the last possible index for characters
+      ; added during `step`. (0 -> 0, 1 -> 2, 2 -> 4)
+      ; we move backwards from there by rel-idx
+      (get-nth (- (* 2 step) rel-idx))]))
+
+; (for ([i 15])
+;   (println i)
+;   (println (get-nth i)))
 
 (println (list->string
   (for/list ([i (in-range pstart (+ pstart plength))])
     (get-nth i))))
 
-; (for ([i 15])
-;   (println i)
-;   (println (get-nth i)))
+
